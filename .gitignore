@@ -1,0 +1,25 @@
+# Dependências e backups
+node_modules/
+_backup/
+*.zip
+*.log
+
+# Credenciais, chaves privadas e variáveis de ambiente (NÃO SUBIR NO GITHUB)
+.env
+.env.*
+ferramentas/serviceAccountKey.json
+ferramentas/usuarios.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+cypress.env.json
+
+# Artefatos temporários do Cypress
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

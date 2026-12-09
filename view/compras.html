@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SweetManager — Lista de Compras</title>
+  <link rel="stylesheet" href="./css/relatorios.css" />
+  <link rel="stylesheet" href="./css/topbar.css" />
+</head>
+<body class="pagina-relatorio">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-logo">SweetManager</span>
+        <span class="brand-sub">Lista de Compras</span>
+      </div>
+      <nav class="nav-tabs" aria-label="Navegação do sistema">
+        <a href="./confeiteira.html" class="nav-btn">Painel da Confeiteira</a>
+        <a href="./estoque.html" class="nav-btn">Estoque</a>
+        <a href="./relatorio-estoque.html" class="nav-btn">Relatório de Estoque</a>
+        <a href="./compras.html" class="nav-btn active" aria-current="page">Lista de Compras</a>
+        <a href="./equipe.html" class="nav-btn">Equipe</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <div class="titulo-pagina">
+      <h1>Lista de Compras</h1>
+      <p class="sub">
+        Matéria-prima e embalagem com estoque baixo ou crítico (pelo saldo, não pela validade).
+        Informe quanto vai comprar de cada item e exporte em PDF.
+      </p>
+    </div>
+
+    <p id="aviso-geral" class="aviso erro" role="status" aria-live="polite" hidden></p>
+
+    <section class="card filtros nao-imprimir" aria-label="Ações da lista">
+      <span id="resumo-compras" class="resumo"></span>
+      <span class="espaco"></span>
+      <button type="button" id="btn-sugestao" class="btn">Usar quantidade sugerida</button>
+      <button type="button" id="btn-recarregar" class="btn">Recarregar estoque</button>
+      <button type="button" id="btn-imprimir" class="btn">Imprimir</button>
+      <button type="button" id="btn-pdf" class="btn btn-primario">Exportar PDF</button>
+    </section>
+
+    <section class="card">
+      <p id="compras-vazio" class="vazio" hidden>Nenhum item abaixo do estoque mínimo. Tudo em dia.</p>
+      <div class="tabela-wrap">
+        <table id="tabela-compras" hidden>
+          <thead>
+            <tr>
+              <th>Comprar</th>
+              <th>Item</th>
+              <th>Situação</th>
+              <th>Em estoque</th>
+              <th>Mínimo</th>
+              <th>Falta p/ mínimo</th>
+              <th>Quantidade a comprar</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-compras"></tbody>
+        </table>
+      </div>
+      <p class="sub nao-imprimir">A quantidade sugerida é o que falta para chegar ao estoque mínimo. Você pode alterar. O que for digitado fica salvo.</p>
+    </section>
+  </main>
+
+  <script type="module" src="../js/compras.js"></script>
+</body>
+</html>

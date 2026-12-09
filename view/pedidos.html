@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SweetManager — Pedidos e Balcão</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/cliente.css" />
+  <link rel="stylesheet" href="./css/topbar.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-content">
+      <div class="brand-header">
+        <span class="brand-logo">SweetManager</span>
+        <span class="brand-sep">·</span>
+        <span class="brand-sub">Pedidos &amp; Atendimento</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navegação do sistema">
+        <a href="./pedidos.html" class="nav-btn active" aria-current="page">Pedidos e Balcão</a>
+      </nav>
+
+      <span id="status-conexao" class="badge badge-connecting">● Conectando...</span>
+    </div>
+  </header>
+
+  <main class="container layout-grid">
+    <div class="coluna-esquerda">
+      <section class="card" aria-labelledby="titulo-catalogo">
+        <div class="secao-header-flex">
+          <h2 id="titulo-catalogo">Cardápio &amp; Produtos</h2>
+          <span class="helper-inline">Clique no card para adicionar</span>
+        </div>
+
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="busca-produto"
+            placeholder="Buscar bolo, torta, doce ou descrição..."
+            aria-label="Buscar produto"
+          />
+        </div>
+
+        <div id="grade-produtos" class="produtos-grid"></div>
+      </section>
+
+      <section class="card" aria-labelledby="titulo-pedido-atual">
+        <div class="secao-header-flex">
+          <div class="pedido-atual-titulo">
+            <h2 id="titulo-pedido-atual">Novo Pedido</h2>
+            <span id="pedido-numero-display" class="pill">nº —</span>
+          </div>
+          <span id="resumo-qtd-pedido" class="helper-inline">0 unidades · 0 produtos</span>
+        </div>
+
+        <div id="feedback-banner" class="feedback hidden" role="status" aria-live="polite"></div>
+
+        <div class="cliente-e-tipo">
+          <div class="form-group">
+            <label for="cliente-busca">Cliente *</label>
+            <!-- guarda o nome do cliente escolhido (lido pelo restante do sistema) -->
+            <input type="hidden" id="nome-cliente" />
+
+            <div id="cliente-seletor" class="cliente-seletor">
+              <div id="cliente-busca-wrap" class="cliente-busca-wrap">
+                <div class="cliente-busca-linha">
+                  <input
+                    type="search"
+                    id="cliente-busca"
+                    placeholder="Buscar por nome, cidade, telefone ou CPF..."
+                    autocomplete="off"
+                    role="combobox"
+                    aria-controls="cliente-lista"
+                    aria-expanded="false"
+                  />
+                  <button type="button" id="btn-novo-cliente" class="btn btn-secondary">+ Novo cliente</button>
+                </div>
+                <ul id="cliente-lista" class="cliente-lista hidden" role="listbox"></ul>
+              </div>
+
+              <div id="cliente-escolhido" class="cliente-escolhido hidden">
+                <div>
+                  <strong id="cliente-escolhido-nome"></strong>
+                  <span id="cliente-escolhido-contato" class="cliente-contato"></span>
+                </div>
+                <button type="button" id="btn-trocar-cliente" class="btn btn-secondary">Trocar</button>
+              </div>
+            </div>
+            <span class="input-hint">Todo pedido precisa de um cliente cadastrado.</span>
+          </div>
+
+          <div class="form-group">
+            <label>Modalidade</label>
+            <div id="seletor-modalidade" class="tipo-atendimento-box" role="group" aria-label="Modalidade do pedido">
+              <button type="button" class="btn-modalidade active" data-modalidade="Pronta entrega" aria-pressed="true">
+                Pronta entrega
+              </button>
+              <button type="button" class="btn-modalidade" data-modalidade="Encomenda" aria-pressed="false">
+                Encomenda
+              </button>
+            </div>
+            <span id="dica-modalidade" class="input-hint">Pronta entrega: apenas produtos com estoque disponível.</span>
+          </div>
+        </div>
+
+        <div id="lista-itens-atuais" class="itens-atuais-lista"></div>
+
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="observacoes-pedido">Observações do preparo (opcional — RF01)</label>
+          <input
+            type="text"
+            id="observacoes-pedido"
+            placeholder="Ex.: Sem cobertura extra, escrever 'Parabéns', embalagem para presente..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="total-pedido-bar">
+          <span>Total estimado</span>
+          <strong id="subtotal-preview">R$ 0,00</strong>
+        </div>
+
+        <div class="acoes-rodape-esq">
+          <button type="button" id="btn-limpar" class="btn btn-secondary">Limpar</button>
+          <button type="button" id="btn-revisar-lancar" class="btn btn-primary">Revisar e lançar pedido</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="titulo-lista-pedidos">
+      <div class="card-header-flex">
+        <h2 id="titulo-lista-pedidos">Pedidos de Hoje</h2>
+        <span id="contador-pedidos" class="pill">0 em andamento</span>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">#</span>
+        <input
+          type="number"
+          id="filtro-id"
+          min="1"
+          placeholder="Buscar pedido pelo número..."
+          aria-label="Buscar pedido pelo número"
+        />
+      </div>
+
+      <div id="chips-status" class="chips-bar" role="group" aria-label="Filtrar pedidos por status">
+        <button type="button" class="chip active" data-status="TODOS">Em andamento</button>
+        <button type="button" class="chip" data-status="Recebido">Recebido</button>
+        <button type="button" class="chip" data-status="Em produção">Em produção</button>
+        <button type="button" class="chip" data-status="Pronto">Pronto</button>
+        <button type="button" class="chip" data-status="Entregue">Entregue</button>
+        <button type="button" class="chip" data-status="Cancelado">Cancelado</button>
+      </div>
+
+      <div id="lista-pedidos" class="pedidos-list"></div>
+
+      <div id="paginacao-pedidos" class="paginacao-bar hidden">
+        <button type="button" id="btn-pagina-anterior" class="btn-paginacao">← Anterior</button>
+        <span id="info-pagina-pedidos" class="paginacao-info">Página 1 de 1</span>
+        <button type="button" id="btn-pagina-proxima" class="btn-paginacao">Próxima →</button>
+      </div>
+
+      <p id="rodape-contagem-pedidos" class="rodape-contagem"></p>
+    </section>
+  </main>
+
+  <div id="modal-revisao" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-revisao">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="titulo-modal-revisao">Confirmar Lançamento</h2>
+        <button type="button" id="btn-fechar-revisao" class="btn-close" aria-label="Fechar">✕</button>
+      </div>
+      <div id="modal-revisao-conteudo" class="modal-resumo"></div>
+      <div class="form-actions">
+        <button type="button" id="btn-voltar-revisao" class="btn btn-secondary">Voltar</button>
+        <button type="button" id="btn-confirmar-lancamento" class="btn btn-primary">Confirmar lançamento</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-cancelamento" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-cancelamento">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="titulo-modal-cancelamento">Cancelar Pedido</h2>
+        <button type="button" id="btn-fechar-modal" class="btn-close" aria-label="Fechar">✕</button>
+      </div>
+      <div id="modal-resumo-pedido" class="modal-resumo"></div>
+      <form id="form-cancelamento" style="margin-top: 12px;">
+        <div class="form-group">
+          <label for="motivo-cancelamento">Motivo do cancelamento *</label>
+          <textarea
+            id="motivo-cancelamento"
+            rows="3"
+            placeholder="Descreva o motivo do cancelamento..."
+            required
+          ></textarea>
+        </div>
+        <div id="modal-erro" class="modal-erro hidden"></div>
+        <div class="form-actions">
+          <button type="button" id="btn-voltar-modal" class="btn btn-secondary">Voltar</button>
+          <button type="submit" id="btn-confirmar-cancelamento" class="btn btn-danger">Confirmar cancelamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-cliente" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-cliente">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="titulo-modal-cliente">Novo cliente</h2>
+        <button type="button" id="btn-fechar-modal-cliente" class="btn-close" aria-label="Fechar">✕</button>
+      </div>
+      <form id="form-cliente" novalidate>
+        <div class="form-group">
+          <label for="cliente-nome">Nome *</label>
+          <input type="text" id="cliente-nome" placeholder="Ex.: Ulisses" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="cliente-endereco">Endereço *</label>
+          <input type="text" id="cliente-endereco" placeholder="Ex.: Rua J, 525" autocomplete="off" />
+        </div>
+        <div class="cliente-e-tipo" style="margin-bottom: 0;">
+          <div class="form-group">
+            <label for="cliente-idade">Idade *</label>
+            <input type="number" id="cliente-idade" min="0" max="130" placeholder="Ex.: 26" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="cliente-cidade">Cidade *</label>
+            <input type="text" id="cliente-cidade" placeholder="Ex.: Paracatu" autocomplete="off" />
+          </div>
+        </div>
+        <div class="cliente-e-tipo" style="margin-bottom: 0;">
+          <div class="form-group">
+            <label for="cliente-telefone">Telefone / WhatsApp *</label>
+            <input type="tel" id="cliente-telefone" placeholder="(38) 99999-8888" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="cliente-cpf">CPF (opcional)</label>
+            <input type="text" id="cliente-cpf" placeholder="000.010.000-00" autocomplete="off" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="cliente-email">E-mail (opcional)</label>
+          <input type="email" id="cliente-email" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="cliente-obs">Observações (opcional)</label>
+          <textarea id="cliente-obs" rows="2"></textarea>
+        </div>
+        <div id="cliente-erro" class="modal-erro hidden"></div>
+        <div class="form-actions">
+          <button type="button" id="btn-cancelar-cliente" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" id="btn-salvar-cliente" class="btn btn-primary">Salvar e selecionar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="../js/app.js"></script>
+</body>
+</html>

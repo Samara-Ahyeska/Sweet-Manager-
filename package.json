@@ -1,0 +1,16 @@
+{
+  "name": "sweetmanager-mvc",
+  "version": "2.0.0",
+  "description": "SweetManager — Sistema de Gestão de Confeitaria em Arquitetura MVC + Padrão Factory Method + Firebase",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "test": "node --test tests/sweetmanager.test.mjs",
+    "cypress": "npx cypress open",
+    "cypress:run": "npx cypress run"
+  },
+  "devDependencies": {
+    "cypress": "^16.5.0"
+  }
+}

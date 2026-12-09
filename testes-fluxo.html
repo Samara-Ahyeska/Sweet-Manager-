@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SweetManager — Painel Visual de Testes Automatizados</title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --surface: #ffffff;
+      --text: #2b2118;
+      --muted: #6e5d4f;
+      --primary: #c86d3b;
+      --border: #e5d8c8;
+      --ok-bg: #e7f6ec;
+      --ok-tx: #166534;
+      --err-bg: #fdecec;
+      --err-tx: #991b1b;
+      --run-bg: #fef6e4;
+      --run-tx: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 20px 60px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .topo {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .topo h1 { margin: 0 0 4px; font-size: 1.38rem; color: var(--primary); }
+    .topo p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+    .acoes { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #f4ece1;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #eadecf; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { filter: brightness(0.95); background: var(--primary); }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+    .kpi span { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); text-transform: uppercase; }
+    .kpi strong { display: block; font-size: 1.65rem; margin-top: 4px; }
+    .kpi.ok strong { color: var(--ok-tx); }
+    .kpi.err strong { color: var(--err-tx); }
+
+    .progresso-wrap {
+      background: #ece3d7;
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progresso-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .lista { display: flex; flex-direction: column; gap: 10px; }
+    .caso {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid #d7c9b8;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      transition: all 0.2s ease;
+    }
+    .caso.running { border-left-color: #d97706; background: #fffdf8; }
+    .caso.pass { border-left-color: #16a34a; }
+    .caso.fail { border-left-color: #dc2626; background: #fff8f8; }
+
+    .caso h3 { margin: 0 0 3px; font-size: 0.95rem; }
+    .caso .meta { font-size: 0.8rem; color: var(--muted); }
+    .caso .detalhe {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: #4b3d30;
+      background: #faf6f0;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .caso.fail .detalhe { background: var(--err-bg); color: var(--err-tx); }
+
+    .badge {
+      flex: 0 0 auto;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #f1e8dc;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge.running { background: var(--run-bg); color: var(--run-tx); }
+    .badge.pass { background: var(--ok-bg); color: var(--ok-tx); }
+    .badge.fail { background: var(--err-bg); color: var(--err-tx); }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .nao-imprimir { display: none !important; }
+      .caso { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topo">
+      <div>
+        <h1>SweetManager — Interface Visual de Testes Automatizados</h1>
+        <p>Acompanhe em tempo real o fluxo de validação dos módulos MVC, Factory Method, RBAC, Simulador de Lotes e rotas do localhost.</p>
+      </div>
+      <div class="acoes nao-imprimir">
+        <button type="button" id="btn-rodar" class="btn btn-primary">▶ Executar Fluxo de Testes</button>
+        <button type="button" class="btn" onclick="window.print()">🖨️ Exportar Relatório (PDF)</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi"><span>Total de Casos</span><strong id="kpi-total">0</strong></div>
+      <div class="kpi ok"><span>Aprovados</span><strong id="kpi-pass">0</strong></div>
+      <div class="kpi err"><span>Falhas</span><strong id="kpi-fail">0</strong></div>
+      <div class="kpi"><span>Tempo Total</span><strong id="kpi-tempo">0 ms</strong></div>
+    </section>
+
+    <div class="progresso-wrap">
+      <div id="progresso-bar" class="progresso-bar"></div>
+    </div>
+
+    <section id="lista-casos" class="lista"></section>
+  </div>
+
+  <script type="module">
+    import { PERFIS, pode, podeAcessarPagina, paginaInicial } from './js/model/Perfis.js';
+    import { Atendente, AuxiliarConfeiteira, Cliente, Confeiteira, PessoaFactory } from './js/model/PessoaModels.js';
+    import { Estoque, EstoqueFactory, ItemEmbalagem, ItemMateriaPrima, converterUnidadeEstoque } from './js/model/EstoqueModel.js';
+    import { ItemBalcaoExpresso, ItemConfeitariaFina, PedidoEncomenda, PedidoFactory, PedidoProntaEntrega } from './js/model/PedidoFactory.js';
+    import { INSUMOS_BASE, RECEITAS_INICIAIS, ReceitaBolo, ReceitaDoce, ReceitaFactory, ReceitaTorta, converterParaUnidadePadrao } from './js/model/ReceitaFactory.js';
+    import { OrdemProducaoAvulsa, OrdemProducaoPedido, ProducaoFactory } from './js/model/ProducaoFactory.js';
+    import { validarCliente } from './js/model/ClienteModel.js';
+    import { ProducaoEncomendaService } from './js/service/ProducaoEncomendaService.js';
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg || 'Falha na asserção.');
+    }
+
+    const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    const CASOS = [
+      {
+        id: 'CT-01',
+        tipo: 'Componente / RBAC (RNF03)',
+        titulo: 'Permissões da Confeiteira (Equipe, Relatórios, Excluir Receita e Bloqueio de Estoque)',
+        executar() {
+          assert(pode(PERFIS.CONFEITEIRA, 'equipe.gerenciar') === true, 'Confeiteira deve gerenciar equipe');
+          assert(pode(PERFIS.CONFEITEIRA, 'estoque.editar') === false, 'Confeiteira NÃO pode editar estoque');
+          assert(pode(PERFIS.CONFEITEIRA, 'receitas.excluirDireto') === true, 'Confeiteira deve excluir receita');
+          assert(pode(PERFIS.CONFEITEIRA, 'relatorio.producao') === true, 'Confeiteira deve ver relatório de produção');
+          assert(podeAcessarPagina(PERFIS.CONFEITEIRA, 'relatorioEstoque') === true, 'Confeiteira deve ver relatório de estoque');
+          return 'Validado: Confeiteira acessa Equipe, Relatórios e Produção, mas bloqueada para alterar Estoque manualmente.';
+        },
+      },
+      {
+        id: 'CT-02',
+        tipo: 'Componente / RBAC (RNF03)',
+        titulo: 'Atendente restrito exclusivamente à tela de Pedidos',
+        executar() {
+          assert(paginaInicial(PERFIS.ATENDENTE) === 'pedidos.html', 'Página inicial deve ser pedidos.html');
+          assert(podeAcessarPagina(PERFIS.ATENDENTE, 'pedidos') === true, 'Atendente acessa pedidos');
+          assert(podeAcessarPagina(PERFIS.ATENDENTE, 'confeiteira') === false, 'Atendente não acessa confeiteira');
+          assert(podeAcessarPagina(PERFIS.ATENDENTE, 'estoque') === false, 'Atendente não acessa estoque');
+          assert(podeAcessarPagina(PERFIS.ATENDENTE, 'equipe') === false, 'Atendente não acessa equipe');
+          return 'Validado: Atendente possui acesso exclusivo a pedidos.html.';
+        },
+      },
+      {
+        id: 'CT-03',
+        tipo: 'Componente / RBAC (RNF03)',
+        titulo: 'Auxiliar cadastra/edita receitas, fichas, lotes e insumos e solicita exclusão (sem encomendas)',
+        executar() {
+          assert(pode(PERFIS.AUXILIAR, 'receitas.editar') === true, 'Auxiliar edita receitas');
+          assert(pode(PERFIS.AUXILIAR, 'estoque.editar') === true, 'Auxiliar edita estoque/lotes');
+          assert(pode(PERFIS.AUXILIAR, 'exclusoes.solicitar') === true, 'Auxiliar solicita exclusão');
+          assert(pode(PERFIS.AUXILIAR, 'encomendas.gerenciar') === false, 'Auxiliar não acessa encomendas');
+          assert(pode(PERFIS.AUXILIAR, 'equipe.gerenciar') === false, 'Auxiliar não cadastra equipe');
+          return 'Validado: Auxiliar gerencia fichas/estoque e solicita exclusão à confeiteira, sem acesso a encomendas.';
+        },
+      },
+      {
+        id: 'CT-04',
+        tipo: 'Componente / Factory Method (RNF08)',
+        titulo: 'PessoaFactory instancia Confeiteira, Auxiliar, Atendente e Cliente',
+        executar() {
+          assert(PessoaFactory.criar({ nome: 'Marla', email: 'm@t.com', perfil: 'confeiteira' }) instanceof Confeiteira);
+          assert(PessoaFactory.criar({ nome: 'Ana', email: 'a@t.com', perfil: 'auxiliar' }) instanceof AuxiliarConfeiteira);
+          assert(PessoaFactory.criar({ nome: 'Elias', email: 'e@t.com', perfil: 'atendente' }) instanceof Atendente);
+          assert(PessoaFactory.criar({ nome: 'Ulisses', perfil: 'cliente' }) instanceof Cliente);
+          return 'Validado: Todos os 4 produtos concretos instanciados via AtorCreator.';
+        },
+      },
+      {
+        id: 'CT-05',
+        tipo: 'Componente / Factory Method (RNF08)',
+        titulo: 'EstoqueFactory e ReceitaFactory criam subclasses especializadas',
+        executar() {
+          const mp = EstoqueFactory.criarItem({ nome: 'Farinha', tipo: 'materia-prima', saldoAtual: 2000 });
+          const emb = EstoqueFactory.criarItem({ nome: 'Caixa', tipo: 'embalagem', saldoAtual: 20 });
+          assert(mp instanceof ItemMateriaPrima && mp.perecivel === true);
+          assert(emb instanceof ItemEmbalagem && emb.perecivel === false);
+          assert(ReceitaFactory.enriquecerReceita(RECEITAS_INICIAIS[0], INSUMOS_BASE) instanceof ReceitaBolo);
+          assert(ReceitaFactory.enriquecerReceita(RECEITAS_INICIAIS[1], INSUMOS_BASE) instanceof ReceitaTorta);
+          assert(ReceitaFactory.enriquecerReceita(RECEITAS_INICIAIS[2], INSUMOS_BASE) instanceof ReceitaDoce);
+          return 'Validado: Matéria-Prima, Embalagem, ReceitaBolo, ReceitaTorta e ReceitaDoce criados corretamente.';
+        },
+      },
+      {
+        id: 'CT-06',
+        tipo: 'Fluxo de Pedido (RF01 / RF06)',
+        titulo: 'Pedido Pronta Entrega com observações do preparo e baixa imediata no aceite',
+        executar() {
+          const item = PedidoFactory.criarItemPedido({
+            produtoCodigo: 'bolo_cenoura',
+            produtoNome: 'Bolo de Cenoura',
+            categoria: 'Bolo',
+            quantidade: 2,
+            precoUnitario: 38.0,
+            estoqueDisponivel: 6,
+          });
+          assert(item instanceof ItemConfeitariaFina && item.quantidadeEstoque === 2);
+          const ped = PedidoFactory.criarPedido({
+            clienteId: 'cli_1',
+            nomeCliente: 'Ulisses',
+            tipoAtendimento: 'Pronta entrega',
+            observacoes: 'Escrever Parabéns',
+            itens: [item],
+          });
+          assert(ped instanceof PedidoProntaEntrega);
+          assert(ped.status === 'Pronto' && ped.estoqueAbatido === true && ped.valorTotal === 76);
+          return `Validado: Pedido Pronta Entrega R$ ${ped.valorTotal.toFixed(2)}, obs "${ped.observacoes}", abatimento imediato ativo.`;
+        },
+      },
+      {
+        id: 'CT-07',
+        tipo: 'Fluxo de Pedido (RF01 / RF06)',
+        titulo: 'Pedido Encomenda separa estoque pronto vs excedente para produção',
+        executar() {
+          const item = PedidoFactory.criarItemPedido({
+            produtoCodigo: 'brigadeiro_gourmet',
+            produtoNome: 'Brigadeiro Gourmet',
+            categoria: 'Doce',
+            quantidade: 10,
+            precoUnitario: 4.5,
+            estoqueDisponivel: 3,
+            permitirExcedenteEncomenda: true,
+            encomenda: true,
+          });
+          assert(item instanceof ItemBalcaoExpresso);
+          assert(item.quantidadeEstoque === 3 && item.quantidadeEncomenda === 7);
+          const ped = PedidoFactory.criarPedido({
+            clienteId: 'cli_1',
+            nomeCliente: 'Ulisses',
+            tipoAtendimento: 'Encomenda',
+            itens: [item],
+          });
+          assert(ped instanceof PedidoEncomenda && ped.status === 'Recebido');
+          return 'Validado: 3 unidades saem do estoque pronto e 7 unidades seguem para produção da Confeiteira.';
+        },
+      },
+      {
+        id: 'CT-08',
+        tipo: 'Simulador de Lotes (RF04 / RF05)',
+        titulo: 'Simulação de múltiplos lotes calcula custos, lucro, margem e trava quando falta insumo',
+        executar() {
+          const rec = ReceitaFactory.enriquecerReceita(RECEITAS_INICIAIS[0], INSUMOS_BASE);
+          const sim2 = rec.simularLotes(2);
+          const sim50 = rec.simularLotes(50);
+          assert(sim2.podeProduzir === true && sim2.unidadesProduzidas === 24);
+          assert(sim50.podeProduzir === false);
+          return `Validado: 2 lotes (24 fatias) = Produzível (Custo R$ ${sim2.custoTotal.toFixed(2)}, Margem ${sim2.margem}%); 50 lotes = Bloqueado.`;
+        },
+      },
+      {
+        id: 'CT-09',
+        tipo: 'Integração Produção (RF05 / RF06)',
+        titulo: 'Encomenda avaliada gera OrdemProducao na Aba Em Produção com cálculo de sobra',
+        executar() {
+          const rec = ReceitaFactory.enriquecerReceita(RECEITAS_INICIAIS[0], INSUMOS_BASE);
+          const srv = new ProducaoEncomendaService();
+          const av = srv.avaliarPedidosEmEncomenda(
+            [{ id: '105', cliente: 'Marina', status: 'Recebido', emEncomenda: true, produtos: [{ receitaId: 'bolo_chocolate_belga', nome: 'Bolo de chocolate belga', quantidade: 20, emEncomenda: true }] }],
+            [rec]
+          );
+          assert(av[0].todosProduziveis === true && av[0].itensAvaliados[0].lotesNecessarios === 2);
+          const ord = ProducaoFactory.criarDePedido(av[0], [rec], { nome: 'Marla' });
+          assert(ord instanceof OrdemProducaoPedido && ord.unidadesProduzidas === 24 && ord.sobraEstoque === 4);
+          const ordAv = ProducaoFactory.criarDeLoteAvulso(rec, 2, { nome: 'Marla' });
+          assert(ordAv instanceof OrdemProducaoAvulsa);
+          return 'Validado: 20 fatias -> 2 lotes (24 fatias produzidas, 4 sobram para estoque pronto).';
+        },
+      },
+      {
+        id: 'CT-10',
+        tipo: 'Alertas & Validade (RF09)',
+        titulo: 'Monitoramento automático de estoque mínimo e validade vencida / < 7 dias',
+        executar() {
+          const est = new Estoque([
+            { id: '1', nome: 'Manteiga', saldoAtual: 400, limiteMinimo: 600, dataValidade: '2028-01-01', unidadePadrao: 'g' },
+            { id: '2', nome: 'Leite', saldoAtual: 1000, limiteMinimo: 500, dataValidade: '2020-01-01', unidadePadrao: 'ml' },
+          ]);
+          const alertas = est.verificarItensCriticos(7);
+          assert(alertas.some((a) => a.nome === 'Manteiga' && a.tipo === 'estoque_minimo'));
+          assert(alertas.some((a) => a.nome === 'Leite' && a.rotulo === 'Vencido'));
+          return `Validado: ${alertas.length} alertas emitidos corretamente (Manteiga baixo + Leite vencido).`;
+        },
+      },
+      {
+        id: 'CT-11',
+        tipo: 'Utilitários & Validação',
+        titulo: 'Conversão de unidades (kg↔g, L↔ml) e validação de cadastro de Cliente',
+        executar() {
+          assert(converterUnidadeEstoque(1.5, 'kg', 'g') === 1500);
+          assert(converterParaUnidadePadrao(500, 'ml', 'L') === 0.5);
+          const c = validarCliente({ nome: 'Ulisses Silva', endereco: 'Rua J, 525', idade: 26, cidade: 'Paracatu', telefone: '38999998888' });
+          assert(c.ok === true && c.dados.telefone === '(38) 99999-8888');
+          return 'Validado: 1,5kg = 1500g; 500ml = 0,5L; telefone formatado automaticamente.';
+        },
+      },
+      {
+        id: 'CT-12',
+        tipo: 'Integração HTTP (localhost)',
+        titulo: 'Todas as telas do sistema respondem HTTP 200 OK no servidor local',
+        async executar() {
+          const rotas = [
+            './index.html',
+            './view/login.html',
+            './view/confeiteira.html',
+            './view/estoque.html',
+            './view/pedidos.html',
+            './view/equipe.html',
+            './view/relatorio-estoque.html',
+            './view/compras.html',
+            './diagramas-tcd.html',
+          ];
+          for (const r of rotas) {
+            const resp = await fetch(r);
+            assert(resp.ok, `Falha HTTP ${resp.status} em ${r}`);
+          }
+          return `Validado: Todas as ${rotas.length} páginas HTML responderam HTTP 200 OK.`;
+        },
+      },
+    ];
+
+    const listaEl = document.getElementById('lista-casos');
+    const btnRodar = document.getElementById('btn-rodar');
+    const barEl = document.getElementById('progresso-bar');
+
+    function renderizarInicial() {
+      document.getElementById('kpi-total').textContent = String(CASOS.length);
+      document.getElementById('kpi-pass').textContent = '0';
+      document.getElementById('kpi-fail').textContent = '0';
+      document.getElementById('kpi-tempo').textContent = '0 ms';
+      barEl.style.width = '0%';
+
+      listaEl.innerHTML = CASOS.map(
+        (c) => `
+        <article class="caso" id="card-${c.id}">
+          <div>
+            <h3>${c.id} — ${c.titulo}</h3>
+            <div class="meta">${c.tipo}</div>
+            <div class="detalhe" id="det-${c.id}">Aguardando execução...</div>
+          </div>
+          <span class="badge" id="bdg-${c.id}">Pendente</span>
+        </article>`
+      ).join('');
+    }
+
+    async function executarTodos() {
+      btnRodar.disabled = true;
+      renderizarInicial();
+
+      let pass = 0;
+      let fail = 0;
+      const inicioTotal = performance.now();
+
+      for (let i = 0; i < CASOS.length; i++) {
+        const c = CASOS[i];
+        const card = document.getElementById(`card-${c.id}`);
+        const det = document.getElementById(`det-${c.id}`);
+        const bdg = document.getElementById(`bdg-${c.id}`);
+
+        card.className = 'caso running';
+        bdg.className = 'badge running';
+        bdg.textContent = 'Executando...';
+        det.textContent = 'Validando regras de negócio e componentes...';
+
+        await esperar(120); // Pequena pausa visual para acompanhar o fluxo passo a passo na tela
+
+        const t0 = performance.now();
+        try {
+          const msg = await c.executar();
+          const dt = Math.max(1, Math.round(performance.now() - t0));
+          pass++;
+          card.className = 'caso pass';
+          bdg.className = 'badge pass';
+          bdg.textContent = `✔ Passou (${dt} ms)`;
+          det.textContent = msg;
+        } catch (err) {
+          fail++;
+          card.className = 'caso fail';
+          bdg.className = 'badge fail';
+          bdg.textContent = '✕ Falhou';
+          det.textContent = err?.message || String(err);
+        }
+
+        document.getElementById('kpi-pass').textContent = String(pass);
+        document.getElementById('kpi-fail').textContent = String(fail);
+        document.getElementById('kpi-tempo').textContent = `${Math.round(performance.now() - inicioTotal)} ms`;
+        barEl.style.width = `${Math.round(((i + 1) / CASOS.length) * 100)}%`;
+      }
+
+      btnRodar.disabled = false;
+    }
+
+    btnRodar.addEventListener('click', executarTodos);
+    renderizarInicial();
+  </script>
+</body>
+</html>

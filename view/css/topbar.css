@@ -1,0 +1,166 @@
+/* view/css/topbar.css — Cabeçalho global padronizado:
+   Linha 1: Marca (SweetManager + subtítulo)
+   Linha 2: Chips de navegação à esquerda + Sino/Usuário/Sair à direita (mesma linha!) */
+.topbar {
+  background: #ffffff;
+  border-bottom: 1px solid #eadfd2;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: 0 !important;
+}
+
+.topbar-content,
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 20px !important;
+  min-height: 0 !important;
+  display: flex;
+  align-items: center;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+/* Linha 1: Marca ocupa a largura superior para que os chips desçam alinhados com o usuário */
+.topbar .brand,
+.topbar .brand-header,
+.topbar .brand-area,
+.topbar-content > div:first-child:not(#barra-usuario),
+.topbar-inner > div:first-child:not(#barra-usuario) {
+  flex: 1 0 100%;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: baseline !important;
+  gap: 8px !important;
+  line-height: 1.2;
+}
+
+.topbar .brand-logo,
+.topbar .brand-mark,
+.topbar .brand-area h1 {
+  font-size: 1.18rem !important;
+  font-weight: 800 !important;
+  color: #c86d3b !important;
+  margin: 0 !important;
+  letter-spacing: -0.2px;
+}
+
+.topbar .brand-sep {
+  display: none !important;
+}
+
+.topbar .brand-sub,
+.topbar .brand-area .subtitle {
+  font-size: 0.84rem !important;
+  color: #756556 !important;
+  margin: 0 !important;
+  font-weight: 400;
+}
+
+/* Linha 2: Chips à esquerda + Barra do Usuário à direita na mesma faixa horizontal */
+.topbar .nav-tabs,
+.topbar .topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+}
+
+.topbar .nav-btn,
+.topbar .nav-link {
+  appearance: none;
+  text-decoration: none;
+  border: 1px solid transparent !important;
+  background: #f4ece1 !important;
+  color: #2b2118 !important;
+  font-family: inherit;
+  font-weight: 600 !important;
+  font-size: 0.82rem !important;
+  padding: 7px 14px !important;
+  border-radius: 999px !important;
+  cursor: pointer;
+  transition: filter 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+
+.topbar .nav-btn:hover,
+.topbar .nav-link:hover {
+  background: #eadecf !important;
+  color: #2b2118 !important;
+}
+
+.topbar .nav-btn.active,
+.topbar .nav-link.active {
+  background: #c86d3b !important;
+  border-color: #c86d3b !important;
+  color: #ffffff !important;
+}
+
+/* Barra secundária compacta das abas internas da Confeiteira */
+.subbar-modulos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border: 1px solid #eadfd2;
+  border-radius: 16px;
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 14px rgba(44, 33, 24, 0.04);
+}
+
+.subbar-tabs {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.subbar-tabs .nav-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: #f4ece1;
+  color: #2b2118;
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.subbar-tabs .nav-btn:hover {
+  background: #eadecf;
+}
+
+.subbar-tabs .nav-btn.active {
+  background: #c86d3b;
+  border-color: #c86d3b;
+  color: #ffffff;
+}
+
+.subbar-tabs .nav-btn-pinned {
+  border: 1px dashed #d9a47e;
+  background: #fff8f1;
+  color: #8c481e;
+}
+
+.subbar-tabs .nav-btn-pinned.active {
+  border-style: solid;
+  border-color: #c86d3b;
+  background: #c86d3b;
+  color: #ffffff;
+}
+
+@media print {
+  .topbar,
+  .subbar-modulos {
+    display: none !important;
+  }
+}

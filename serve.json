@@ -1,0 +1,13 @@
+{
+  "cleanUrls": false,
+  "rewrites": [
+    { "source": "/",                  "destination": "/index.html" },
+    { "source": "/login",             "destination": "/view/login.html" },
+    { "source": "/confeiteira",       "destination": "/view/confeiteira.html" },
+    { "source": "/estoque",           "destination": "/view/estoque.html" },
+    { "source": "/pedidos",           "destination": "/view/pedidos.html" },
+    { "source": "/relatorio-estoque", "destination": "/view/relatorio-estoque.html" },
+    { "source": "/compras",           "destination": "/view/compras.html" },
+    { "source": "/equipe",            "destination": "/view/equipe.html" }
+  ]
+}

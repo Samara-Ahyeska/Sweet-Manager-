@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SweetManager — Painel da Confeiteira</title>
+  <link rel="stylesheet" href="./css/confeiteira.css" />
+  <link rel="stylesheet" href="./css/topbar.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-logo">SweetManager</span>
+        <span class="brand-sub">Painel da Confeiteira</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navegação do sistema">
+        <a href="./confeiteira.html" class="nav-btn active" aria-current="page">Painel da Confeiteira</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="subbar-modulos" aria-label="Abas do painel">
+      <div class="subbar-tabs" role="tablist">
+        <button type="button" class="nav-btn active" data-modulo="receitas" aria-current="page">
+          Receitas e Encomendas
+        </button>
+        <button type="button" class="nav-btn nav-btn-pinned" data-modulo="em-producao" title="Pedidos e lotes atualmente em produção">
+          📌 Em Produção <span id="badge-aba-em-producao" class="nav-count-badge">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-modulo="ficha-tecnica">
+          Ficha Técnica
+        </button>
+        <button type="button" class="nav-btn" data-modulo="adicionar-receita">
+          + Receita
+        </button>
+        <button type="button" class="nav-btn" data-modulo="relatorio">
+          Relatório de Produção
+        </button>
+      </div>
+
+      <div class="topbar-status">
+        <span id="status-producao-pill" class="status-pill-top status-idle">● Produção em espera</span>
+      </div>
+    </div>
+    <div id="feedback-toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <section id="painel-producao-ativa" class="card producao-ativa-banner hidden" aria-label="Itens em produção">
+      <div class="producao-ativa-info">
+        <span class="badge-live">EM PRODUÇÃO AGORA</span>
+        <h2 id="producao-ativa-titulo">Produção em andamento</h2>
+        <p id="producao-ativa-detalhes" class="muted-text"></p>
+      </div>
+      <div class="producao-ativa-acoes">
+        <button type="button" class="btn btn-primary" data-acao="ir-aba-producao">
+          Abrir aba Em Produção →
+        </button>
+      </div>
+    </section>
+
+    <!-- ABA FIXADA: COISAS EM PRODUÇÃO (persiste após logout/login via Firestore) -->
+    <section id="modulo-em-producao" class="modulo-section" aria-labelledby="titulo-em-producao">
+      <div class="page-header">
+        <div>
+          <h1 id="titulo-em-producao">📌 Em Produção</h1>
+          <p class="subtitle">
+            Pedidos enviados para produção e lotes iniciados no simulador. Sincronizado no Firebase: mesmo após sair e entrar novamente, você retoma daqui para colocar como <strong>Pronto</strong> ou <strong>Cancelar</strong> (com retorno automático ao estoque).
+          </p>
+        </div>
+        <span id="contador-ordens-producao" class="pill">0 itens em produção</span>
+      </div>
+
+      <div id="lista-ordens-em-producao" class="ordens-producao-stack"></div>
+    </section>
+
+    <section id="modulo-receitas" class="modulo-section active" aria-labelledby="titulo-receitas">
+      <div class="page-header">
+        <div>
+          <h1 id="titulo-receitas">Receitas e Encomendas</h1>
+          <p class="subtitle">
+            Gerencie receitas, fichas técnicas, verifique viabilidade por estoque de insumos/embalagens e controle os pedidos em encomenda.
+          </p>
+        </div>
+        <button type="button" id="btn-ir-adicionar-receita" class="btn btn-primary">
+          + Adicionar Receita
+        </button>
+      </div>
+
+      <section class="card encomendas-card" aria-labelledby="titulo-encomendas">
+        <div class="card-header-row">
+          <div>
+            <h2 id="titulo-encomendas">Pedidos em Encomenda</h2>
+            <p class="muted-text">
+              Se for possível produzir, mova para produção (decrementa insumos automaticamente). Se cancelado, os itens/insumos voltam ao estoque.
+            </p>
+          </div>
+          <span id="contador-encomendas" class="pill">0 pedidos</span>
+        </div>
+
+        <div id="lista-encomendas-confeiteira" class="encomendas-lista"></div>
+      </section>
+
+      <section class="card categorias-card" aria-labelledby="titulo-categorias">
+        <div class="card-header-row">
+          <div>
+            <h2 id="titulo-categorias">Categorias de Receitas</h2>
+            <p class="muted-text">
+              Adicione novas categorias para organizar suas fichas técnicas.
+            </p>
+          </div>
+          <div class="nova-categoria-box">
+            <input
+              type="text"
+              id="input-nova-categoria"
+              placeholder="Nova categoria (ex.: Tortas Finas)"
+              aria-label="Nome da nova categoria"
+            />
+            <button type="button" id="btn-adicionar-categoria" class="btn btn-secondary">
+              + Categoria
+            </button>
+          </div>
+        </div>
+        <div id="lista-gerenciar-categorias" class="categorias-tags"></div>
+      </section>
+
+      <div id="kpis-receitas" class="kpis-grid"></div>
+
+      <section class="card filtros-card">
+        <div class="filtros-topo">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              id="busca-receita"
+              placeholder="Buscar receita por nome, categoria ou ingrediente..."
+              aria-label="Buscar receita"
+            />
+          </div>
+        </div>
+
+        <div id="chips-categoria" class="chips-container"></div>
+      </section>
+
+      <div id="grid-receitas" class="receitas-grid"></div>
+    </section>
+
+    <section id="modulo-adicionar-receita" class="modulo-section" aria-labelledby="titulo-add-receita">
+      <div class="page-header">
+        <div>
+          <h1 id="titulo-add-receita">Cadastrar / Editar Receita e Ficha Técnica</h1>
+          <p class="subtitle">
+            Informe rendimento, tempo, margem ou preço de venda e os insumos/embalagens consumidos em 1 lote.
+          </p>
+        </div>
+        <button type="button" class="btn btn-secondary" data-navegar="receitas">
+          ← Voltar para Receitas
+        </button>
+      </div>
+
+      <form id="form-nova-receita" class="form-receita-layout">
+        <div class="form-coluna-principal">
+          <article class="card">
+            <h2>Dados da Receita</h2>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="rec-nome">Nome da receita *</label>
+                <input
+                  type="text"
+                  id="rec-nome"
+                  placeholder="Ex.: Bolo de chocolate belga"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="rec-categoria">Categoria *</label>
+                <select id="rec-categoria">
+                  <option value="Bolos">Bolos</option>
+                  <option value="Tortas">Tortas</option>
+                  <option value="Doces">Doces</option>
+                  <option value="Pães">Pães</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label for="rec-rendimento-qtd">Rendimento por lote *</label>
+                <input
+                  type="number"
+                  id="rec-rendimento-qtd"
+                  min="1"
+                  step="1"
+                  value="12"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="rec-rendimento-unid">Unidade do rendimento</label>
+                <select id="rec-rendimento-unid">
+                  <option value="fatias">fatias</option>
+                  <option value="unid.">unid.</option>
+                  <option value="porções">porções</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="rec-tempo">Tempo de execução</label>
+                <input
+                  type="text"
+                  id="rec-tempo"
+                  value="1h20"
+                  placeholder="Ex.: 1h20"
+                />
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label for="rec-margem-alvo">Margem desejada (%)</label>
+                <input
+                  type="number"
+                  id="rec-margem-alvo"
+                  min="0"
+                  max="95"
+                  step="1"
+                  value="61"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="rec-preco-lote">Preço de venda do lote (R$)</label>
+                <input
+                  type="number"
+                  id="rec-preco-lote"
+                  min="0"
+                  step="0.01"
+                  placeholder="Automático pela margem"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="rec-preco-unitario-preview">Preço unitário calculado</label>
+                <input
+                  type="text"
+                  id="rec-preco-unitario-preview"
+                  value="R$ 0,00"
+                  readonly
+                />
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header-row">
+              <div>
+                <h2>Insumos e Embalagens por Lote</h2>
+                <p class="muted-text">
+                  Selecione matérias-primas ou embalagens e informe a quantidade consumida em 1 lote.
+                </p>
+              </div>
+              <button type="button" id="btn-add-ingrediente-rec" class="btn btn-secondary">
+                + Item da Receita
+              </button>
+            </div>
+
+            <div id="lista-ingredientes-rec" class="ingredientes-lista-form"></div>
+          </article>
+
+          <article class="card">
+            <h2>Modo de Preparo (1 passo por linha)</h2>
+            <div class="form-group">
+              <label for="rec-preparo">Passo a passo da ficha técnica</label>
+              <textarea
+                id="rec-preparo"
+                rows="4"
+                placeholder="1. Pré-aqueça o forno a 180°C...&#10;2. Derreta o chocolate com a manteiga..."
+              ></textarea>
+            </div>
+          </article>
+        </div>
+
+        <aside class="form-coluna-resumo">
+          <article class="card resumo-precificacao-card">
+            <h2>Precificação em Tempo Real</h2>
+            <p class="muted-text">Atualizado automaticamente conforme os itens e rendimento do lote.</p>
+
+            <div class="resumo-linhas">
+              <div class="resumo-linha">
+                <span>Custo de insumos/embalagens (lote)</span>
+                <strong id="calc-rec-custo-total">R$ 0,00</strong>
+              </div>
+              <div class="resumo-linha">
+                <span>Custo unitário de produção</span>
+                <strong id="calc-rec-custo-unit">R$ 0,00</strong>
+              </div>
+              <div class="resumo-linha">
+                <span>Preço sugerido do lote</span>
+                <strong id="calc-rec-preco-lote-sugerido">R$ 0,00</strong>
+              </div>
+              <div class="resumo-linha">
+                <span>Preço unitário sugerido</span>
+                <strong id="calc-rec-preco-sugerido">R$ 0,00</strong>
+              </div>
+              <div class="resumo-linha destaque-linha">
+                <span>Receita estimada do lote</span>
+                <strong id="calc-rec-receita-total">R$ 0,00</strong>
+              </div>
+              <div class="resumo-linha">
+                <span>Lucro bruto estimado (lote)</span>
+                <strong id="calc-rec-lucro-bruto" class="texto-positivo">R$ 0,00</strong>
+              </div>
+              <div class="resumo-linha">
+                <span>Margem real estimada</span>
+                <strong id="calc-rec-margem-real" class="texto-positivo">0%</strong>
+              </div>
+            </div>
+
+            <div class="form-actions-vertical">
+              <button type="submit" class="btn btn-primary">Salvar Receita e Ficha Técnica</button>
+              <button type="button" id="btn-limpar-receita" class="btn btn-secondary">Limpar Campos</button>
+            </div>
+          </article>
+        </aside>
+      </form>
+    </section>
+
+    <section id="modulo-ficha-tecnica" class="modulo-section" aria-labelledby="titulo-ficha">
+      <div class="page-header">
+        <div>
+          <h1 id="titulo-ficha">Ficha Técnica e Simulador de Produção</h1>
+          <p class="subtitle">
+            Consulte ingredientes, impacto no estoque e simule a produção de múltiplos lotes.
+          </p>
+        </div>
+
+        <div class="seletor-ficha-box">
+          <label for="seletor-ficha-receita">Receita:</label>
+          <select id="seletor-ficha-receita"></select>
+        </div>
+      </div>
+
+      <div id="ficha-tecnica-conteudo"></div>
+    </section>
+
+    <section id="modulo-relatorio" class="modulo-section" aria-labelledby="titulo-relatorio">
+      <div class="page-header">
+        <div>
+          <h1 id="titulo-relatorio">Relatório de Produção</h1>
+          <p class="subtitle">
+            Acompanhe custos realizados, receita estimada, unidades produzidas, consumo de insumos e histórico de lotes.
+          </p>
+        </div>
+      </div>
+
+      <div id="kpis-relatorio" class="kpis-grid"></div>
+
+      <div class="relatorio-grid-2">
+        <article class="card">
+          <h2>Consumo Acumulado de Insumos e Embalagens</h2>
+          <div id="lista-consumo-insumos" class="ranking-lista"></div>
+        </article>
+
+        <article class="card">
+          <h2>Produção por Receita</h2>
+          <div id="lista-receitas-produzidas" class="ranking-lista"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header-row">
+          <h2>Histórico de Lotes Produzidos</h2>
+          <span id="contador-producoes-hist" class="pill">0 finalizadas</span>
+        </div>
+
+        <div class="tabela-wrapper">
+          <table class="tabela-historico">
+            <thead>
+              <tr>
+                <th>Data e hora</th>
+                <th>Receita / Pedido</th>
+                <th>Lotes</th>
+                <th>Unidades</th>
+                <th>Insumos / Embalagens Consumidos</th>
+                <th>Custo</th>
+                <th>Receita Est.</th>
+                <th>Margem</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-historico-producoes"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script type="module" src="../js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+/* view/css/cliente.css — seletor de cliente do pedido e modal de cadastro.
+   Usa as variáveis do pedido.css (com valores de reserva). */
+
+.cliente-seletor { position: relative; }
+
+.cliente-busca-wrap { position: relative; }
+
+.cliente-busca-linha {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.cliente-busca-linha input { flex: 1 1 auto; min-width: 0; }
+.cliente-busca-linha .btn { white-space: nowrap; }
+
+.cliente-lista {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 40;
+  margin-top: 4px;
+  padding: 4px;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+  background: var(--surface, #fff);
+  color: var(--text, #2b2118);
+  border: 1px solid var(--border, #eadfd2);
+  border-radius: var(--radius-sm, 10px);
+  box-shadow: var(--shadow, 0 6px 22px rgba(43, 33, 24, 0.12));
+}
+
+.cliente-lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.cliente-lista li:hover { background: var(--primary-soft, #fdf1e8); }
+
+.cliente-lista li.cliente-lista-vazio {
+  cursor: default;
+  color: var(--text-muted, #756556);
+}
+.cliente-lista li.cliente-lista-vazio:hover { background: transparent; }
+
+.cliente-contato {
+  color: var(--text-muted, #756556);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.cliente-escolhido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--success, #2e7d5b);
+  background: var(--success-soft, #e8f5ee);
+  border-radius: var(--radius-sm, 10px);
+}
+
+.cliente-escolhido .cliente-contato { display: block; white-space: normal; }
+
+.cliente-escolhido.hidden,
+.cliente-busca-wrap.hidden,
+.cliente-lista.hidden { display: none; }
+
+#form-cliente .form-group { margin-bottom: 10px; }

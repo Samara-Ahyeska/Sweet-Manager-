@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SweetManager — Gestão de Estoque e Lotes</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/estoque.css" />
+  <link rel="stylesheet" href="./css/topbar.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-area">
+        <h1>SweetManager</h1>
+        <span class="subtitle">Estoque, Lotes e Validades</span>
+      </div>
+
+      <nav class="topbar-nav" aria-label="Navegação principal">
+        <a href="./confeiteira.html" class="nav-link" id="link-nav-confeiteira">Receitas e Fichas</a>
+        <a href="./estoque.html" class="nav-link active" aria-current="page">Estoque e Lotes</a>
+      </nav>
+
+      <div class="topbar-user">
+        <div class="user-badge">
+          <strong id="usuario-logado-nome">Equipe</strong>
+          <span id="usuario-logado-perfil" class="pill">Operacional</span>
+        </div>
+        <button type="button" id="btn-sair-sistema" class="btn btn-secondary btn-sm">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container estoque-container">
+    <section class="kpi-grid" aria-label="Resumo do estoque">
+      <article class="card kpi-card">
+        <span class="kpi-label">Total de Itens</span>
+        <strong class="kpi-valor" id="kpi-total-itens">0</strong>
+      </article>
+      <article class="card kpi-card kpi-alerta">
+        <span class="kpi-label">Estoque Crítico / Baixo</span>
+        <strong class="kpi-valor" id="kpi-estoque-critico">0</strong>
+      </article>
+      <article class="card kpi-card kpi-vencimento">
+        <span class="kpi-label">Vencidos ou &lt; 7 dias</span>
+        <strong class="kpi-valor" id="kpi-alerta-validade">0</strong>
+      </article>
+      <article class="card kpi-card kpi-vencimento">
+        <span class="kpi-label">Lotes Vencidos</span>
+        <strong class="kpi-valor" id="kpi-itens-vencidos">0</strong>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Itens Regulares</span>
+        <strong class="kpi-valor" id="kpi-itens-ok">0</strong>
+      </article>
+    </section>
+
+    <section class="card secao-alertas" aria-labelledby="titulo-alertas-estoque">
+      <div class="card-header-row">
+        <div>
+          <h2 id="titulo-alertas-estoque">Alertas de Estoque Crítico e Validade</h2>
+          <p class="muted-text">
+            Insumos com saldo igual ou abaixo do mínimo, lotes vencidos ou vencendo em menos de 7 dias.
+          </p>
+        </div>
+        <span id="contador-alertas-rf09" class="pill badge-critico">0 alerta(s)</span>
+      </div>
+
+      <div id="lista-alertas-rf09" class="alertas-grid">
+        <p class="muted-text">Nenhum alerta crítico no momento.</p>
+      </div>
+    </section>
+
+    <div class="estoque-main-grid">
+      <div class="coluna-formularios-estoque">
+        <section class="card" aria-labelledby="titulo-novo-insumo">
+          <div class="card-header-row">
+            <div>
+              <h2 id="titulo-novo-insumo">Cadastrar Novo Insumo / Embalagem</h2>
+              <p class="muted-text">
+                Adicione matéria-prima ou embalagem para usar nas fichas técnicas e lotes.
+              </p>
+            </div>
+          </div>
+
+          <form id="form-cadastrar-insumo" class="estoque-form">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="novo-insumo-nome">Nome *</label>
+                <input
+                  type="text"
+                  id="novo-insumo-nome"
+                  placeholder="Ex.: Farinha de Trigo"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="novo-insumo-tipo">Categoria</label>
+                <select id="novo-insumo-tipo">
+                  <option value="materia-prima">Matéria-prima</option>
+                  <option value="embalagem">Embalagem</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="novo-insumo-unidade">Unidade Padrão</label>
+                <select id="novo-insumo-unidade">
+                  <option value="g">g (gramas)</option>
+                  <option value="kg">kg (quilogramas)</option>
+                  <option value="ml">ml (mililitros)</option>
+                  <option value="L">L (litros)</option>
+                  <option value="un">un (unidades)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="novo-insumo-saldo">Saldo Inicial</label>
+                <input
+                  type="number"
+                  id="novo-insumo-saldo"
+                  min="0"
+                  step="0.01"
+                  value="0"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="novo-insumo-custo">Custo Total do Lote (R$)</label>
+                <input
+                  type="number"
+                  id="novo-insumo-custo"
+                  min="0"
+                  step="0.01"
+                  placeholder="Ex.: 25.90"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="novo-insumo-minimo">Estoque Mínimo</label>
+                <input
+                  type="number"
+                  id="novo-insumo-minimo"
+                  min="0"
+                  step="0.01"
+                  placeholder="Ex.: 500"
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="novo-insumo-validade">Data de Validade</label>
+                <input type="date" id="novo-insumo-validade" />
+              </div>
+              <div class="form-group">
+                <label for="novo-insumo-lote">Código do Lote</label>
+                <input type="text" id="novo-insumo-lote" placeholder="Ex.: LOTE-01" />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Cadastrar Insumo</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="titulo-movimento-estoque">
+          <div class="card-header-row">
+            <div>
+              <h2 id="titulo-movimento-estoque">Cadastrar / Editar Lote de Estoque</h2>
+              <p class="muted-text">
+                Registre entrada de novos lotes com validade ou ajuste o saldo físico.
+              </p>
+            </div>
+          </div>
+
+          <form id="form-movimento-lote-rf07" class="estoque-form">
+            <div class="form-group">
+              <label for="lote-operacao">Tipo de Movimentação</label>
+              <select id="lote-operacao" required>
+                <option value="entrada">Entrada de novo lote (+)</option>
+                <option value="ajuste">Ajuste manual de saldo (=)</option>
+                <option value="descarte">Baixa por descarte / avaria (-)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="lote-insumo-id">Insumo / Embalagem</label>
+              <select id="lote-insumo-id" required>
+                <option value="">Carregando insumos...</option>
+              </select>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label id="label-lote-qtd" for="lote-quantidade">Quantidade do lote</label>
+                <input
+                  type="number"
+                  id="lote-quantidade"
+                  min="0"
+                  step="0.01"
+                  placeholder="Ex.: 1000"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="lote-unidade">Unidade</label>
+                <select id="lote-unidade">
+                  <option value="g">g (gramas)</option>
+                  <option value="kg">kg (quilogramas)</option>
+                  <option value="ml">ml (mililitros)</option>
+                  <option value="L">L (litros)</option>
+                  <option value="un">un (unidades)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="lote-validade">Data de Validade do Lote</label>
+                <input type="date" id="lote-validade" />
+              </div>
+
+              <div class="form-group">
+                <label for="lote-minimo">Limite Mínimo</label>
+                <input
+                  type="number"
+                  id="lote-minimo"
+                  min="0"
+                  step="0.01"
+                  placeholder="Manter atual"
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="lote-codigo">Código do Lote</label>
+                <input type="text" id="lote-codigo" placeholder="Ex.: LOTE-2026-12A" />
+              </div>
+              <div class="form-group">
+                <label for="lote-custo">Custo Total Compra (R$)</label>
+                <input type="number" id="lote-custo" min="0" step="0.01" placeholder="Opcional" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="lote-observacao">Motivo / Observação</label>
+              <input
+                type="text"
+                id="lote-observacao"
+                placeholder="Ex.: Compra fornecedor, inventário físico, vencimento"
+              />
+            </div>
+
+            <div class="form-actions">
+              <button type="reset" class="btn btn-secondary">Limpar</button>
+              <button type="submit" class="btn btn-primary">Salvar Lote</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="titulo-tabela-estoque">
+        <div class="card-header-row">
+          <div>
+            <h2 id="titulo-tabela-estoque">Inventário Atual de Insumos e Lotes</h2>
+            <p class="muted-text">
+              Saldos atualizados em tempo real, limites mínimos, lotes e prazos de validade.
+            </p>
+          </div>
+        </div>
+
+        <div class="filtros-estoque">
+          <input
+            type="search"
+            id="filtro-busca-estoque"
+            placeholder="Buscar insumo por nome ou código de lote..."
+            aria-label="Buscar insumo"
+          />
+          <select id="filtro-status-estoque" aria-label="Filtrar por situação">
+            <option value="todos">Todos os itens</option>
+            <option value="critico">Estoque baixo / sem saldo</option>
+            <option value="validade">Vencidos ou vencendo (&lt; 7d)</option>
+            <option value="vencido">Apenas vencidos</option>
+            <option value="ok">Situação regular</option>
+          </select>
+        </div>
+
+        <div class="tabela-wrapper">
+          <table class="tabela-estoque">
+            <thead>
+              <tr>
+                <th>Insumo / Lote</th>
+                <th>Saldo Atual</th>
+                <th>Mínimo</th>
+                <th>Validade</th>
+                <th>Situação</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-estoque-insumos">
+              <tr>
+                <td colspan="6" class="muted-text">Carregando itens do estoque...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="titulo-historico-mov">
+      <div class="card-header-row">
+        <div>
+          <h2 id="titulo-historico-mov">Histórico Recente de Movimentações</h2>
+          <p class="muted-text">
+            Rastreabilidade de entradas, baixas de produção, estornos e ajustes realizados.
+          </p>
+        </div>
+      </div>
+
+      <div class="tabela-wrapper">
+        <table class="tabela-estoque">
+          <thead>
+            <tr>
+              <th>Data / Hora</th>
+              <th>Operação</th>
+              <th>Item</th>
+              <th>Movimento</th>
+              <th>Saldo Final</th>
+              <th>Validade</th>
+              <th>Motivo / Obs.</th>
+              <th>Responsável</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-historico-movimentacoes">
+            <tr>
+              <td colspan="8" class="muted-text">
+                Nenhuma movimentação registrada ainda.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de Edição de Cadastro de Insumo / Lote (Auxiliar) -->
+  <div id="modal-editar-insumo" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-insumo" style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:18px;z-index:80;">
+    <div class="card" style="width:min(460px,95vw);">
+      <div class="card-header-row" style="margin-bottom:10px;">
+        <h2 id="titulo-modal-insumo">Editar Insumo / Lote</h2>
+        <button type="button" id="btn-fechar-modal-insumo" class="btn btn-secondary btn-xs">✕</button>
+      </div>
+      <form id="form-editar-insumo" class="estoque-form">
+        <input type="hidden" id="edit-insumo-id" />
+        <div class="form-group">
+          <label for="edit-insumo-nome">Nome *</label>
+          <input type="text" id="edit-insumo-nome" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="edit-insumo-tipo">Tipo</label>
+            <select id="edit-insumo-tipo">
+              <option value="materia-prima">Matéria-prima</option>
+              <option value="embalagem">Embalagem</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-insumo-custo-unit">Custo por unidade (R$)</label>
+            <input type="number" id="edit-insumo-custo-unit" min="0" step="0.0001" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="edit-insumo-minimo">Estoque Mínimo</label>
+            <input type="number" id="edit-insumo-minimo" min="0" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label for="edit-insumo-validade">Validade do Lote</label>
+            <input type="date" id="edit-insumo-validade" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="edit-insumo-lote">Código do Lote</label>
+          <input type="text" id="edit-insumo-lote" />
+        </div>
+        <div class="form-actions">
+          <button type="button" id="btn-cancelar-edit-insumo" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="../js/app.js"></script>
+</body>
+</html>

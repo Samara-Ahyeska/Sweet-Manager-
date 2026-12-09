@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SweetManager — Entrar</title>
+  <link rel="stylesheet" href="./view/css/auth.css" />
+</head>
+<body class="pagina-auth pagina-login">
+  <main class="login-wrap">
+    <section class="login-card" aria-labelledby="titulo-login">
+      <div class="login-marca">
+        <span class="login-logo">SweetManager</span>
+        <span class="login-sub">Acesso da equipe</span>
+      </div>
+
+      <h1 id="titulo-login">Entrar</h1>
+
+      <div id="login-aviso" class="auth-aviso hidden" role="status" aria-live="polite"></div>
+
+      <form id="form-login" novalidate>
+        <div class="auth-campo">
+          <label for="login-email">E-mail</label>
+          <input type="email" id="login-email" autocomplete="username" placeholder="ex.: confeiteira@teste.com" required />
+        </div>
+        <div class="auth-campo">
+          <label for="login-senha">Senha</label>
+          <input type="password" id="login-senha" autocomplete="current-password" required />
+        </div>
+        <button type="submit" id="btn-login" class="auth-btn auth-btn-primario">Entrar</button>
+      </form>
+
+      <button type="button" id="btn-esqueci" class="auth-link">Esqueci minha senha</button>
+    </section>
+  </main>
+
+  <script type="module" src="./js/login.js"></script>
+</body>
+</html>

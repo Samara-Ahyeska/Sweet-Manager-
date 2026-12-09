@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SweetManager — Portal do Cliente</title>
+  <link rel="stylesheet" href="./css/auth.css" />
+  <style>
+    .abas-cliente {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: #f5ede5;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .aba-btn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #6e5a4b;
+      cursor: pointer;
+    }
+    .aba-btn.ativa {
+      background: #ffffff;
+      color: #4a2e1c;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .oculto { display: none !important; }
+  </style>
+</head>
+<body class="pagina-auth pagina-login">
+  <main class="login-wrap">
+    <section class="login-card" aria-labelledby="titulo-cliente-auth">
+      <div class="login-marca">
+        <span class="login-logo">SweetManager</span>
+        <span class="login-sub">Portal do Cliente — Cardápio &amp; Encomendas</span>
+      </div>
+
+      <h1 id="titulo-cliente-auth">Acesse sua conta</h1>
+
+      <div class="abas-cliente" role="tablist">
+        <button type="button" id="aba-entrar" class="aba-btn ativa" role="tab" aria-selected="true">Entrar</button>
+        <button type="button" id="aba-cadastrar" class="aba-btn" role="tab" aria-selected="false">Criar Conta</button>
+      </div>
+
+      <div id="cliente-auth-aviso" class="auth-aviso hidden" role="status" aria-live="polite"></div>
+
+      <!-- Formulário de Login do Cliente -->
+      <form id="form-cliente-entrar" novalidate>
+        <div class="auth-campo">
+          <label for="entrar-email">E-mail</label>
+          <input type="email" id="entrar-email" autocomplete="username" placeholder="seuemail@exemplo.com" required />
+        </div>
+        <div class="auth-campo">
+          <label for="entrar-senha">Senha</label>
+          <input type="password" id="entrar-senha" autocomplete="current-password" required />
+        </div>
+        <button type="submit" id="btn-cliente-entrar" class="auth-btn auth-btn-primario">Entrar no Cardápio</button>
+      </form>
+
+      <!-- Formulário de Cadastro do Cliente -->
+      <form id="form-cliente-cadastrar" class="oculto" novalidate>
+        <div class="auth-campo">
+          <label for="cad-nome">Nome Completo *</label>
+          <input type="text" id="cad-nome" placeholder="Ex.: Maria Silva" required />
+        </div>
+        <div class="auth-campo">
+          <label for="cad-cpf">CPF *</label>
+          <input type="text" id="cad-cpf" maxlength="14" placeholder="000.000.000-00" required />
+        </div>
+        <div class="auth-campo">
+          <label for="cad-telefone">WhatsApp / Telefone *</label>
+          <input type="tel" id="cad-telefone" placeholder="(34) 99988-1234" required />
+        </div>
+        <div class="auth-campo">
+          <label for="cad-endereco">Endereço *</label>
+          <input type="text" id="cad-endereco" placeholder="Rua, número e bairro" required />
+        </div>
+        <div class="auth-campo">
+          <label for="cad-cidade">Cidade *</label>
+          <input type="text" id="cad-cidade" placeholder="Ex.: Patrocínio" required />
+        </div>
+        <div class="auth-campo">
+          <label for="cad-email">E-mail *</label>
+          <input type="email" id="cad-email" placeholder="seuemail@exemplo.com" required />
+        </div>
+        <div class="auth-campo">
+          <label for="cad-senha">Senha (mín. 6 caracteres) *</label>
+          <input type="password" id="cad-senha" minlength="6" required />
+        </div>
+        <button type="submit" id="btn-cliente-cadastrar" class="auth-btn auth-btn-primario">Criar Conta e Ver Cardápio</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module">
+    import { AuthService } from '../js/service/AuthService.js';
+
+    const abaEntrar = document.getElementById('aba-entrar');
+    const abaCadastrar = document.getElementById('aba-cadastrar');
+    const formEntrar = document.getElementById('form-cliente-entrar');
+    const formCadastrar = document.getElementById('form-cliente-cadastrar');
+    const aviso = document.getElementById('cliente-auth-aviso');
+    const titulo = document.getElementById('titulo-cliente-auth');
+
+    function mostrarAviso(msg, tipo = 'erro') {
+      aviso.textContent = msg;
+      aviso.className = `auth-aviso ${tipo === 'sucesso' ? 'sucesso' : ''}`;
+      aviso.classList.remove('hidden');
+    }
+
+    function limparAviso() {
+      aviso.classList.add('hidden');
+    }
+
+    function ativarAba(qual) {
+      limparAviso();
+      const ehEntrar = qual === 'entrar';
+      abaEntrar.classList.toggle('ativa', ehEntrar);
+      abaCadastrar.classList.toggle('ativa', !ehEntrar);
+      formEntrar.classList.toggle('oculto', !ehEntrar);
+      formCadastrar.classList.toggle('oculto', ehEntrar);
+      titulo.textContent = ehEntrar ? 'Acesse sua conta' : 'Cadastre-se para encomendar';
+    }
+
+    abaEntrar.addEventListener('click', () => ativarAba('entrar'));
+    abaCadastrar.addEventListener('click', () => ativarAba('cadastrar'));
+
+    // Se já estiver logado como cliente, vai direto para o cardápio
+    const atual = await AuthService.obterUsuarioAtual().catch(() => null);
+    if (atual && atual.perfil === 'cliente') {
+      window.location.href = './cliente.html';
+    }
+
+    formEntrar.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      limparAviso();
+      const email = document.getElementById('entrar-email').value.trim();
+      const senha = document.getElementById('entrar-senha').value;
+      const btn = document.getElementById('btn-cliente-entrar');
+      if (!email || !senha) {
+        mostrarAviso('Informe e-mail e senha.');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+      try {
+        const usuario = await AuthService.entrar(email, senha);
+        if (usuario.perfil !== 'cliente') {
+          await AuthService.sair();
+          mostrarAviso('Esta área é exclusiva para clientes.');
+          btn.disabled = false;
+          btn.textContent = 'Entrar no Cardápio';
+          return;
+        }
+        window.location.href = './cliente.html';
+      } catch (err) {
+        mostrarAviso(err?.message || 'Não foi possível entrar.');
+        btn.disabled = false;
+        btn.textContent = 'Entrar no Cardápio';
+      }
+    });
+
+    formCadastrar.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      limparAviso();
+      const nome = document.getElementById('cad-nome').value.trim();
+      const cpf = document.getElementById('cad-cpf').value.trim();
+      const cpfDigitos = cpf.replace(/\D/g, '');
+      const telefone = document.getElementById('cad-telefone').value.trim();
+      const endereco = document.getElementById('cad-endereco').value.trim();
+      const cidade = document.getElementById('cad-cidade').value.trim();
+      const email = document.getElementById('cad-email').value.trim();
+      const senha = document.getElementById('cad-senha').value;
+      const btn = document.getElementById('btn-cliente-cadastrar');
+
+      if (nome.length < 2) return mostrarAviso('Informe seu nome completo.');
+      if (cpfDigitos.length !== 11) return mostrarAviso('Informe um CPF válido com 11 dígitos.');
+      if (telefone.replace(/\D/g, '').length < 10) return mostrarAviso('Informe um WhatsApp/telefone válido com DDD.');
+      if (!endereco || !cidade) return mostrarAviso('Informe seu endereço e cidade.');
+      if (!email || senha.length < 6) return mostrarAviso('Informe um e-mail válido e senha com pelo menos 6 caracteres.');
+
+      btn.disabled = true;
+      btn.textContent = 'Criando conta...';
+      try {
+        await AuthService.cadastrarCliente({ nome, cpf, telefone, endereco, cidade, email, senha });
+        window.location.href = './cliente.html';
+      } catch (err) {
+        mostrarAviso(err?.message || 'Não foi possível criar sua conta.');
+        btn.disabled = false;
+        btn.textContent = 'Criar Conta e Ver Cardápio';
+      }
+    });
+  </script>
+</body>
+</html>

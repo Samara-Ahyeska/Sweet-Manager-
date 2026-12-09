@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SweetManager — Cardápio &amp; Encomendas</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/topbar.css" />
+  <style>
+    body {
+      background-color: #fdf7f0;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(212, 163, 115, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(232, 180, 184, 0.16) 0%, transparent 42%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23c89f7b' stroke-width='1.3' stroke-opacity='0.22'%3E%3Cpath d='M24 46c0-8 6-14 14-14s14 6 14 14H24z'/%3E%3Cpath d='M27 46l3 14h16l3-14'/%3E%3Ccircle cx='38' cy='27' r='3'/%3E%3Ccircle cx='92' cy='86' r='11'/%3E%3Ccircle cx='92' cy='86' r='4'/%3E%3Cpath d='M84 30c4-4 12-4 16 0s4 12 0 16-12 4-16 0-4-12 0-16z'/%3E%3Cpath d='M22 92q8-10 16 0t16 0'/%3E%3C/g%3E%3C/svg%3E");
+      color: #2f241d;
+    }
+    .cliente-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(90deg, #4a2e1c 0%, #6b3e26 55%, #4a2e1c 100%);
+      border-bottom: 2px solid #d4a373;
+      box-shadow: 0 4px 18px rgba(74, 46, 28, 0.22);
+      color: #ffffff;
+    }
+    .cliente-topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .cliente-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cliente-logo-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fff5eb 0%, #f3d5b5 100%);
+      border: 1.5px solid #e6be94;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      flex-shrink: 0;
+    }
+    .cliente-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .cliente-brand-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #fffaf5;
+    }
+    .cliente-brand-sub {
+      font-size: 0.78rem;
+      color: #f3d5b5;
+      font-weight: 500;
+    }
+    .cliente-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cliente-user-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fffaf5;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .btn-sair-top {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-sair-top:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+    .cliente-main {
+      max-width: 1280px;
+      margin: 24px auto 56px;
+      padding: 0 20px;
+    }
+    .cliente-hero {
+      background: #ffffff;
+      border: 1px solid #eadcd0;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(74, 46, 28, 0.05);
+    }
+    .cliente-hero h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      color: #4a2e1c;
+    }
+    .cliente-hero p {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      color: #7c6252;
+    }
+    .status-pill {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .status-ok { background: #e8f5ee; color: #1d6f42; border: 1px solid #b8e2c8; }
+    .status-warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
+    .cliente-grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .cliente-grid-layout { grid-template-columns: 1fr; }
+    }
+
+    .filtros-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .filtros-bar input, .filtros-bar select {
+      padding: 11px 14px;
+      border: 1px solid #e2d1c3;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #ffffff;
+      color: #2f241d;
+    }
+    .filtros-bar input { flex: 1; min-width: 220px; }
+
+    .grid-produtos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 18px;
+    }
+    .produto-card {
+      background: #ffffff;
+      border: 1px solid #eadcd0;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(74, 46, 28, 0.05);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .produto-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(74, 46, 28, 0.09);
+    }
+    .produto-img-wrap {
+      position: relative;
+      height: 175px;
+      background: #f4ebe4;
+    }
+    .produto-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .produto-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(74, 46, 28, 0.88);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .produto-info {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .produto-info h3 { margin: 0; font-size: 1.02rem; color: #3a2314; }
+    .produto-desc { margin: 0; font-size: 0.84rem; color: #7c6252; flex: 1; line-height: 1.4; }
+    .produto-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+    .produto-preco { font-size: 1.1rem; font-weight: 700; color: #9c4a24; }
+    .produto-disp { font-size: 0.76rem; color: #1d6f42; font-weight: 600; }
+
+    .qtd-controle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f2e8df;
+    }
+    .btn-qtd {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid #e2d1c3;
+      background: #fdf6ee;
+      color: #4a2e1c;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-qtd:hover { background: #f2e4d5; }
+    .input-qtd {
+      flex: 1;
+      height: 36px;
+      text-align: center;
+      border: 1px solid #e2d1c3;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #2f241d;
+    }
+
+    .painel-encomenda {
+      background: #ffffff;
+      border: 1px solid #eadcd0;
+      border-radius: 16px;
+      padding: 20px;
+      position: sticky;
+      top: 82px;
+      box-shadow: 0 4px 16px rgba(74, 46, 28, 0.06);
+    }
+    .painel-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f0e4d9;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .painel-hdr h2 { margin: 0; font-size: 1.12rem; color: #4a2e1c; }
+    .resumo-lista {
+      list-style: none;
+      margin: 0 0 14px;
+      padding: 0;
+      max-height: 220px;
+      overflow-y: auto;
+      display: grid;
+      gap: 8px;
+    }
+    .resumo-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      background: #fdf8f4;
+      border: 1px solid #f0e4d9;
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+    .resumo-item small { display: block; color: #7c6252; font-size: 0.78rem; }
+    .resumo-vazio { font-size: 0.86rem; color: #7c6252; text-align: center; padding: 16px 0; }
+    .total-linha {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #4a2e1c;
+      padding: 12px 0 14px;
+      border-top: 1px solid #f0e4d9;
+    }
+    .campo { margin-bottom: 12px; }
+    .campo label { display: block; font-size: 0.84rem; font-weight: 600; color: #4a2e1c; margin-bottom: 4px; }
+    .campo input, .campo textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #e2d1c3;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .btn-enviar {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #9c4a24;
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-enviar:hover { background: #7f3a1a; }
+    .btn-enviar:disabled { opacity: 0.6; cursor: not-allowed; }
+    .aviso-aprovacao {
+      margin: 10px 0 0;
+      font-size: 0.78rem;
+      color: #7c6252;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .cliente-feedback {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .cliente-feedback.sucesso { background: #e8f5ee; color: #1d6f42; border: 1px solid #b8e2c8; }
+    .cliente-feedback.erro { background: #fdecec; color: #991b1b; border: 1px solid #fca5a5; }
+    .cliente-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .cliente-tab-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid #e2d1c3;
+      background: #ffffff;
+      color: #4a2e1c;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cliente-tab-btn.ativa {
+      background: #9c4a24;
+      color: #ffffff;
+      border-color: #9c4a24;
+    }
+    .tab-badge {
+      background: rgba(0, 0, 0, 0.14);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+    .meus-pedidos-lista {
+      display: grid;
+      gap: 16px;
+    }
+    .pedido-track-card {
+      background: #ffffff;
+      border: 1px solid #eadcd0;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(74, 46, 28, 0.05);
+    }
+    .pedido-track-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid #f0e4d9;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .pedido-track-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    @media (max-width: 640px) {
+      .pedido-track-steps { grid-template-columns: 1fr 1fr; }
+    }
+    .track-step {
+      text-align: center;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid #eadcd0;
+      background: #faf5ef;
+      color: #8c7666;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .track-step.concluido {
+      background: #e8f5ee;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .track-step.atual {
+      background: #9c4a24;
+      border-color: #9c4a24;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(156, 74, 36, 0.25);
+    }
+    .track-cancelado {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fdecec;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin: 12px 0;
+    }
+    .oculto { display: none !important; }
+    .vazio-card {
+      grid-column: 1 / -1;
+      background: #ffffff;
+      border: 1px dashed #d9c5b4;
+      border-radius: 14px;
+      padding: 40px 24px;
+      text-align: center;
+      color: #7c6252;
+    }
+  </style>
+</head>
+<body>
+  <header class="cliente-topbar">
+    <div class="cliente-topbar-inner">
+      <div class="cliente-brand">
+        <div class="cliente-logo-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="16" cy="7" r="2.8" fill="#c0392b"/>
+            <path d="M7 17C7 12.6 10.6 9.5 16 9.5C21.4 9.5 25 12.6 25 17H7Z" fill="#f7c8a0" stroke="#5c341d" stroke-width="1.8"/>
+            <path d="M8.5 17L10.8 26.5H21.2L23.5 17H8.5Z" fill="#9c4a24" stroke="#5c341d" stroke-width="1.8" stroke-linejoin="round"/>
+            <line x1="13.5" y1="17" x2="14.2" y2="26.5" stroke="#f7c8a0" stroke-width="1.2"/>
+            <line x1="18.5" y1="17" x2="17.8" y2="26.5" stroke="#f7c8a0" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div class="cliente-brand-text">
+          <span class="cliente-brand-title">SweetManager</span>
+          <span class="cliente-brand-sub">Confeitaria Artesanal &amp; Encomendas</span>
+        </div>
+      </div>
+      <div class="cliente-topbar-actions" id="cliente-barra-usuario">
+        <span id="cliente-usuario-nome" class="cliente-user-pill"></span>
+        <button type="button" id="btn-sair-cliente" class="btn-sair-top">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="cliente-main">
+    <section class="cliente-hero">
+      <div>
+        <h1>Cardápio &amp; Solicitação de Encomendas</h1>
+        <p>Visualize os produtos disponíveis, faça seu pedido e acompanhe o status em tempo real.</p>
+      </div>
+      <span id="cliente-status-banco" class="status-pill status-warn">Conectando...</span>
+    </section>
+
+    <div class="cliente-tabs" role="tablist">
+      <button type="button" id="tab-cardapio" class="cliente-tab-btn ativa" role="tab">Cardápio</button>
+      <button type="button" id="tab-meus-pedidos" class="cliente-tab-btn" role="tab">
+        Meus Pedidos <span id="badge-meus-pedidos" class="tab-badge">0</span>
+      </button>
+    </div>
+
+    <div id="sec-cardapio" class="cliente-grid-layout">
+      <section>
+        <div class="filtros-bar">
+          <input id="cliente-busca" type="search" placeholder="Buscar produto disponível (ex.: bolo, torta, brigadeiro)..." />
+          <select id="cliente-categoria">
+            <option value="Todas">Todas as categorias</option>
+            <option value="Bolo">Bolos</option>
+            <option value="Torta">Tortas</option>
+            <option value="Doce">Doces</option>
+            <option value="Pão">Pães</option>
+          </select>
+        </div>
+        <div id="cliente-grid-produtos" class="grid-produtos"></div>
+      </section>
+
+      <aside class="painel-encomenda">
+        <div class="painel-hdr">
+          <h2>Sua Encomenda</h2>
+          <span id="cliente-qtd-itens" style="font-size:0.85rem; color:#7c6252; font-weight:600;">0 itens</span>
+        </div>
+
+        <ul id="cliente-resumo-itens" class="resumo-lista">
+          <li class="resumo-vazio">Selecione as quantidades nos produtos ao lado para montar sua encomenda.</li>
+        </ul>
+
+        <div class="total-linha">
+          <span>Total estimado</span>
+          <span id="cliente-total">R$ 0,00</span>
+        </div>
+
+        <form id="form-encomenda-cliente">
+          <div class="campo">
+            <label for="cliente-nome">Seu Nome Completo *</label>
+            <input id="cliente-nome" type="text" required placeholder="Ex.: Maria Silva" />
+          </div>
+          <div class="campo">
+            <label for="cliente-telefone">WhatsApp / Telefone *</label>
+            <input id="cliente-telefone" type="tel" required placeholder="(34) 99988-1234" />
+          </div>
+          <div class="campo">
+            <label for="cliente-observacoes">Observações da Encomenda (RF01)</label>
+            <textarea id="cliente-observacoes" rows="3" placeholder="Ex.: Sem lactose, escrever Parabéns, data/horário desejado..."></textarea>
+          </div>
+          <button id="btn-enviar-encomenda" type="submit" class="btn-enviar">Enviar Pedido</button>
+          <div id="cliente-feedback" class="cliente-feedback" hidden></div>
+        </form>
+      </aside>
+    </div>
+
+    <section id="sec-meus-pedidos" class="oculto">
+      <div id="lista-meus-pedidos" class="meus-pedidos-lista"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { AuthService } from '../js/service/AuthService.js';
+    import { ClienteLojaView } from '../js/view/ClienteLojaView.js';
+    import { ClienteLojaController } from '../js/controller/ClienteLojaController.js';
+
+    const usuario = await AuthService.obterUsuarioAtual().catch(() => null);
+    if (!usuario || usuario.perfil !== 'cliente') {
+      window.location.href = './cliente-login.html';
+    } else {
+      const nomeEl = document.getElementById('cliente-usuario-nome');
+      if (nomeEl) nomeEl.textContent = usuario.nome || usuario.email || 'Cliente';
+
+      const inputNome = document.getElementById('cliente-nome');
+      if (inputNome && !inputNome.value && usuario.nome) {
+        inputNome.value = usuario.nome;
+      }
+
+      const inputTel = document.getElementById('cliente-telefone');
+      if (inputTel && !inputTel.value && usuario.telefone) {
+        inputTel.value = usuario.telefone;
+      }
+
+      document.getElementById('btn-sair-cliente')?.addEventListener('click', async () => {
+        await AuthService.sair();
+        window.location.href = './cliente-login.html';
+      });
+
+      const view = new ClienteLojaView();
+      const controller = new ClienteLojaController(view, usuario);
+      controller.inicializar();
+    }
+  </script>
+</body>
+</html>

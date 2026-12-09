@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SweetManager — Relatório de Estoque</title>
+  <link rel="stylesheet" href="./css/relatorios.css" />
+  <link rel="stylesheet" href="./css/topbar.css" />
+</head>
+<body class="pagina-relatorio">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-logo">SweetManager</span>
+        <span class="brand-sub">Relatório de Estoque</span>
+      </div>
+      <nav class="nav-tabs" aria-label="Navegação do sistema">
+        <a href="./confeiteira.html" class="nav-btn">Painel da Confeiteira</a>
+        <a href="./estoque.html" class="nav-btn">Estoque</a>
+        <a href="./relatorio-estoque.html" class="nav-btn active" aria-current="page">Relatório de Estoque</a>
+        <a href="./compras.html" class="nav-btn">Lista de Compras</a>
+        <a href="./equipe.html" class="nav-btn">Equipe</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <div class="titulo-pagina">
+      <h1>Relatório de Estoque</h1>
+      <p class="sub">Itens vencidos, descartados, utilizados e repostos.</p>
+    </div>
+
+    <p id="aviso-geral" class="aviso erro" role="status" aria-live="polite" hidden></p>
+
+    <section class="card filtros nao-imprimir" aria-label="Filtros do relatório">
+      <div class="campo">
+        <label for="filtro-de">De</label>
+        <input type="date" id="filtro-de" />
+      </div>
+      <div class="campo">
+        <label for="filtro-ate">Até</label>
+        <input type="date" id="filtro-ate" />
+      </div>
+      <button type="button" id="btn-atualizar" class="btn">Aplicar período</button>
+      <button type="button" id="btn-recarregar" class="btn">Recarregar dados</button>
+      <span class="espaco"></span>
+      <button type="button" id="btn-imprimir" class="btn">Imprimir</button>
+      <button type="button" id="btn-pdf" class="btn btn-primario">Exportar PDF</button>
+    </section>
+
+    <p id="aviso-sem-data" class="aviso info" hidden></p>
+
+    <div id="kpis-estoque" class="kpis"></div>
+    <div id="secoes-estoque"></div>
+  </main>
+
+  <script type="module" src="../js/relatorio-estoque.js"></script>
+</body>
+</html>

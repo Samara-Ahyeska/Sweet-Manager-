@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SweetManager — Gestão de Equipe</title>
+  <link rel="stylesheet" href="./css/auth.css" />
+  <link rel="stylesheet" href="./css/topbar.css" />
+</head>
+<body class="pagina-auth pagina-equipe">
+  <header class="topbar">
+    <div class="topbar-content">
+      <div>
+        <span class="brand-logo">SweetManager</span>
+        <span class="brand-sub">Gestão de Equipe (Exclusivo Confeiteira)</span>
+      </div>
+      <nav class="nav-tabs" aria-label="Navegação do sistema">
+        <a href="./confeiteira.html" class="nav-btn">Painel da Confeiteira</a>
+        <a href="./estoque.html" class="nav-btn">Estoque (consulta)</a>
+        <a href="./relatorio-estoque.html" class="nav-btn">Relatório de Estoque</a>
+        <a href="./compras.html" class="nav-btn">Lista de Compras</a>
+        <a href="./equipe.html" class="nav-btn active" aria-current="page">Equipe</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="equipe-main">
+    <section class="auth-card" aria-labelledby="titulo-novo-membro">
+      <h2 id="titulo-novo-membro">Cadastrar Membro da Equipe</h2>
+      <p class="auth-sub">
+        Somente a confeiteira pode criar novos acessos para auxiliares, atendentes ou outra confeiteira.
+      </p>
+
+      <div id="equipe-aviso" class="auth-aviso hidden" role="status" aria-live="polite"></div>
+
+      <form id="form-equipe" novalidate>
+        <div class="auth-campo">
+          <label for="eq-nome">Nome completo *</label>
+          <input type="text" id="eq-nome" placeholder="Ex.: Ana Paula Silva" required />
+        </div>
+        <div class="auth-campo">
+          <label for="eq-email">E-mail de acesso *</label>
+          <input type="email" id="eq-email" autocomplete="off" placeholder="Ex.: auxiliar@sweetmanager.com" required />
+        </div>
+        <div class="auth-campo">
+          <label for="eq-senha">Senha provisória (mín. 6 caracteres) *</label>
+          <input type="password" id="eq-senha" autocomplete="new-password" placeholder="Mínimo de 6 caracteres" required />
+        </div>
+        <div class="auth-campo">
+          <label for="eq-perfil">Perfil de acesso *</label>
+          <select id="eq-perfil" required>
+            <option value="auxiliar">Auxiliar de Confeiteira (Receitas, Fichas e Estoque)</option>
+            <option value="atendente">Atendente (Somente Pedidos)</option>
+            <option value="confeiteira">Confeiteira (Gestão, Produção e Relatórios)</option>
+          </select>
+        </div>
+        <button type="submit" id="btn-criar-acesso" class="auth-btn auth-btn-primario">
+          Cadastrar membro da equipe
+        </button>
+      </form>
+    </section>
+
+    <section class="auth-card" aria-labelledby="titulo-lista-equipe">
+      <h2 id="titulo-lista-equipe">Equipe Cadastrada</h2>
+      <p class="auth-sub">Altere o perfil ou ative/desative o acesso em tempo real no Firebase.</p>
+
+      <div class="tabela-wrap">
+        <table class="tabela-equipe">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Perfil</th>
+              <th>Situação</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-equipe">
+            <tr>
+              <td colspan="4" style="opacity:.7">Carregando equipe...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="../js/equipe.js"></script>
+</body>
+</html>
